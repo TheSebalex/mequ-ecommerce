@@ -1,0 +1,34 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+/* Mismo orden de capas que el panel del menú (menu/src/index.css): tailwind-base → tema PrimeReact → piel del panel → utilidades. */
+@layer tailwind-base, primereact, dash-skin, tailwind-utilities;
+
+@layer tailwind-base {
+  @tailwind base;
+}
+
+@layer tailwind-utilities {
+  @tailwind components;
+  @tailwind utilities;
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+/* Con un modal abierto la página de fondo no se desplaza. Solo se oculta el desbordamiento del documento (el scroll
+   queda donde estaba y `scrollbar-gutter` evita que el contenido se corra), así al cerrar el modal sigues exactamente
+   donde estabas. Cubre los Dialog/ConfirmDialog de PrimeReact y cualquier capa propia marcada con data-scroll-lock. */
+html:has(.p-dialog-mask),
+html:has([data-scroll-lock]) {
+  overflow: hidden;
+}
+
+/* Vista previa de la tienda dentro del editor: se comporta como la tienda real (sin heredar el 16px del panel). */
+.sf-preview {
+  font-family: var(--sf-font);
+  color: rgb(var(--sf-text));
+  background: rgb(var(--sf-bg));
+}
+.sf-preview h1, .sf-preview h2, .sf-preview h3 { font-family: var(--sf-heading-font); }
+.sf-preview header { position: static; }

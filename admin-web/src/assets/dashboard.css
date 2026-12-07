@@ -1,0 +1,1371 @@
+/* El orden de capas se declara aquí también (idéntico al de index.css): el primero que se cargue lo fija, y este
+   archivo puede cargarse antes que index.css. Una declaración de capas puede ir antes de los @import. */
+@layer tailwind-base, primereact, dash-skin, tailwind-utilities;
+
+@import "@fontsource-variable/comfortaa/wght.css";
+
+/* ==========================================================================================================
+   Panel administrativo con el sistema visual del producto (tokens, Comfortaa + Poppins, PrimeReact en píldora).
+
+   Todo vive bajo html.dash-mode: la clase la pone useDashboardMode() mientras el panel está montado y la quita al
+   salir, así el menú público de los clientes (otra ruta de esta misma app) no cambia en nada.
+
+   Qué hace, en orden:
+     1. Tokens del panel (claro y oscuro) como variables; los mismos nombres de color existen en tailwind.config.js.
+     2. Escala: raíz de 16px (el resto de la app usa 12px), tipografía Comfortaa + Poppins.
+     3. Remapea las utilidades que ya usan las pantallas (slate, white, rojos, ámbar...) a esos tokens.
+     4. Viste los componentes de PrimeReact con la forma de los de Links: botón en píldora, campo de 12px,
+        diálogo de 22px, etiqueta, interruptor, tabla...
+   El tema de PrimeReact (theme.css) está dentro de @layer primereact: este archivo va SIN capa y por eso gana sin
+   necesitar !important.
+   ========================================================================================================== */
+
+/* ---------- 1. Tokens ---------- */
+html.dash-mode {
+  --c-canvas: 247 251 250;
+  --c-surface: 234 246 243;
+  --c-card: 255 255 255;
+  --c-ink: 23 33 31;
+  --c-muted: 85 97 94;
+  --c-teal-ink: 12 125 112;
+  /* Turquesa para texto sobre fondos teñidos (etiquetas, avisos): un punto más profundo que teal-ink. */
+  --c-teal-strong: 8 107 96;
+  --c-pink-ink: 197 27 126;
+  --c-night: 28 35 33;
+  --c-danger: 180 35 24;
+  --c-ok: 12 125 112;
+  --c-principal: 30 186 162;
+  --c-buttons: 197 27 126;
+  --c-buttons-dark: 163 21 95;
+  --c-teal-deep: 12 125 112;
+  --c-on-danger: 255 255 255;
+  /* Ámbar (avisos): texto, y base para fondos y bordes con transparencia. */
+  --c-warn: 146 64 14;
+  --c-warn-base: 217 119 6;
+  --c-shadow: 23 33 31;
+
+  /* Escala slate (la que ya usan las pantallas) llevada a la paleta del panel. */
+  --slate-50: 241 247 246;
+  --slate-100: 234 246 243;
+  --slate-200: 226 234 232;
+  --slate-300: 196 208 205;
+  --slate-400: 103 116 113;
+  --slate-500: 85 97 94;
+  --slate-600: 64 75 72;
+  --slate-700: 44 56 53;
+  --slate-800: 31 42 40;
+  --slate-900: 23 33 31;
+
+  /* Variables que lee el tema de PrimeReact. */
+  --font-family: Poppins, ui-sans-serif, system-ui, sans-serif;
+  --text-color: rgb(var(--c-ink));
+  --text-color-secondary: rgb(var(--c-muted));
+  --surface-ground: rgb(var(--c-canvas));
+  --surface-section: rgb(var(--c-card));
+  --surface-card: rgb(var(--c-card));
+  --surface-overlay: rgb(var(--c-card));
+  --surface-border: rgb(var(--c-ink) / 0.1);
+  --surface-hover: rgb(var(--c-ink) / 0.05);
+  --maskbg: rgb(var(--c-night) / 0.6);
+  --focus-ring: 0 0 0 3px rgb(var(--c-principal) / 0.28);
+  --highlight-bg: rgb(var(--c-principal) / 0.14);
+  --highlight-text-color: rgb(var(--c-teal-ink));
+
+  --dash-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  font-size: 16px;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  html.dash-mode {
+    --c-canvas: 13 20 19;
+    --c-surface: 20 30 28;
+    --c-card: 25 37 42;
+    --c-ink: 234 243 241;
+    --c-muted: 159 176 172;
+    --c-teal-ink: 63 217 195;
+    --c-teal-strong: 63 217 195;
+    --c-pink-ink: 255 107 189;
+    --c-night: 9 14 13;
+    --c-danger: 255 138 122;
+    --c-ok: 63 217 195;
+    --c-on-danger: 59 10 4;
+    --c-warn: 252 211 77;
+    --c-warn-base: 251 191 36;
+    --c-shadow: 0 0 0;
+
+    --slate-50: 22 33 37;
+    --slate-100: 32 46 52;
+    --slate-200: 45 62 68;
+    --slate-300: 70 90 95;
+    --slate-400: 140 158 153;
+    --slate-500: 159 176 172;
+    --slate-600: 183 199 195;
+    --slate-700: 205 217 214;
+    --slate-800: 222 232 229;
+    --slate-900: 234 243 241;
+
+    color-scheme: dark;
+  }
+}
+
+/* ---------- 2. Base ---------- */
+html.dash-mode body {
+  background: rgb(var(--c-canvas));
+  color: rgb(var(--c-ink));
+  font-family: Poppins, ui-sans-serif, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+html.dash-mode ::selection {
+  background: rgb(var(--c-principal) / 0.35);
+}
+html.dash-mode :focus-visible {
+  outline: 2px solid rgb(var(--c-principal));
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+html.dash-mode h1,
+html.dash-mode h2 {
+  font-family: "Comfortaa Variable", Comfortaa, ui-sans-serif, system-ui, sans-serif;
+  letter-spacing: -0.02em;
+}
+html.dash-mode h1 {
+  font-weight: 700;
+}
+/* Etiquetas en mayúsculas con letras muy separadas ("PANEL ADMINISTRATIVO"): en Links no existen; se leen como
+   texto normal. */
+html.dash-mode [class*="uppercase"][class*="tracking-"] {
+  text-transform: none;
+  letter-spacing: normal;
+}
+html.dash-mode [class*="tracking-[0."] {
+  letter-spacing: normal;
+}
+/* Las tarjetas de Links son planas: una línea de 1px, sin sombra. */
+html.dash-mode .shadow-sm {
+  box-shadow: none;
+}
+
+/* ---------- 3. Utilidades ya usadas, llevadas a los tokens ---------- */
+html.dash-mode .bg-white {
+  background-color: rgb(var(--c-card));
+}
+html.dash-mode .bg-white\/90,
+html.dash-mode .bg-white\/85 {
+  background-color: rgb(var(--c-card) / 0.9);
+}
+html.dash-mode .bg-white\/60 {
+  background-color: rgb(var(--c-card) / 0.6);
+}
+html.dash-mode .border-white\/70,
+html.dash-mode .border-white\/80 {
+  border-color: rgb(var(--c-ink) / 0.1);
+}
+/* Superficies oscuras fijas (píldora de sesión, cabeceras del superadmin): siguen siendo oscuras en los dos modos. */
+html.dash-mode .bg-slate-900,
+html.dash-mode .bg-cyan-950 {
+  background-color: rgb(var(--c-night));
+}
+html.dash-mode .border-cyan-950 {
+  border-color: rgb(var(--c-night));
+}
+
+/* Peligro */
+html.dash-mode .text-red-500,
+html.dash-mode .text-red-600,
+html.dash-mode .text-red-700,
+html.dash-mode .text-red-800 {
+  color: rgb(var(--c-danger));
+}
+html.dash-mode .bg-red-50 {
+  background-color: rgb(var(--c-danger) / 0.08);
+}
+html.dash-mode .border-red-200 {
+  border-color: rgb(var(--c-danger) / 0.3);
+}
+html.dash-mode .ring-red-300,
+html.dash-mode .ring-red-500 {
+  --tw-ring-color: rgb(var(--c-danger) / 0.5);
+}
+
+/* Aviso (ámbar) */
+html.dash-mode .text-amber-500,
+html.dash-mode .text-amber-600,
+html.dash-mode .text-amber-700,
+html.dash-mode .text-amber-800,
+html.dash-mode .text-amber-900 {
+  color: rgb(var(--c-warn));
+}
+html.dash-mode .bg-amber-50 {
+  background-color: rgb(var(--c-warn-base) / 0.1);
+}
+html.dash-mode .bg-amber-100 {
+  background-color: rgb(var(--c-warn-base) / 0.18);
+}
+html.dash-mode .bg-amber-500 {
+  background-color: rgb(var(--c-warn-base));
+}
+html.dash-mode .border-amber-200 {
+  border-color: rgb(var(--c-warn-base) / 0.35);
+}
+html.dash-mode .ring-amber-300,
+html.dash-mode .ring-amber-500 {
+  --tw-ring-color: rgb(var(--c-warn-base) / 0.5);
+}
+
+/* Rellenos sólidos con texto blanco: el turquesa de la marca solo da 2,4:1 con blanco, así que pasa a su tono profundo */
+html.dash-mode .bg-principal.text-white,
+html.dash-mode .bg-teal-700 {
+  background-color: rgb(var(--c-teal-deep));
+}
+html.dash-mode .hover\:bg-teal-800:hover {
+  background-color: #119c8d;
+}
+html.dash-mode .bg-amber-600 {
+  background-color: #b45309;
+}
+html.dash-mode .hover\:bg-amber-700:hover {
+  background-color: #92400e;
+}
+html.dash-mode .bg-red-600 {
+  background-color: rgb(var(--c-danger));
+  color: rgb(var(--c-on-danger));
+}
+html.dash-mode .hover\:bg-red-700:hover {
+  background-color: rgb(var(--c-danger));
+  opacity: 0.9;
+}
+html.dash-mode .bg-teal-50 {
+  background-color: rgb(var(--c-principal) / 0.1);
+}
+/* Degradado magenta a turquesa con texto blanco encima (la tarjeta de la prueba gratis): el extremo turquesa pasa al profundo */
+html.dash-mode .to-principal {
+  --tw-gradient-to: rgb(var(--c-teal-deep)) var(--tw-gradient-to-position);
+}
+
+/* Texto en el turquesa de la marca (#1ebaa2): sobre blanco da 2,4:1; para leer pasa a su tono profundo */
+html.dash-mode .text-principal {
+  color: rgb(var(--c-teal-strong));
+}
+
+/* Correcto e informativo: el turquesa de la marca */
+html.dash-mode .text-green-600,
+html.dash-mode .text-green-700,
+html.dash-mode .text-emerald-600,
+html.dash-mode .text-emerald-700,
+html.dash-mode .text-emerald-800,
+html.dash-mode .text-teal-700,
+html.dash-mode .text-teal-800,
+html.dash-mode .text-cyan-700,
+html.dash-mode .text-sky-700,
+html.dash-mode .text-sky-800,
+html.dash-mode .text-blue-600 {
+  color: rgb(var(--c-teal-strong));
+}
+html.dash-mode .bg-teal-50\/60 {
+  background-color: rgb(var(--c-principal) / 0.08);
+}
+html.dash-mode .border-teal-200 {
+  border-color: rgb(var(--c-principal) / 0.35);
+}
+html.dash-mode .border-blue-500 {
+  border-color: rgb(var(--c-principal));
+}
+html.dash-mode .ring-teal-300,
+html.dash-mode .ring-cyan-600,
+html.dash-mode .ring-sky-600,
+html.dash-mode .ring-blue-200,
+html.dash-mode .ring-blue-400 {
+  --tw-ring-color: rgb(var(--c-principal) / 0.5);
+}
+
+/* ---------- 5. Recorrido guiado (driver.js) ---------- */
+/* Fuera de la capa dash-skin: el CSS de driver.js tampoco está en capa y le ganaría. */
+html.dash-mode .driver-popover {
+  padding: 20px;
+  border: 1px solid rgb(var(--c-ink) / 0.1);
+  border-radius: 16px;
+  background: rgb(var(--c-card));
+  color: rgb(var(--c-ink));
+  box-shadow: 0 30px 80px -30px rgb(var(--c-shadow) / 0.7);
+  font-family: inherit;
+}
+html.dash-mode .driver-popover .driver-popover-title {
+  font-family: "Comfortaa Variable", Comfortaa, ui-sans-serif, system-ui, sans-serif;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: rgb(var(--c-ink));
+}
+html.dash-mode .driver-popover .driver-popover-description {
+  color: rgb(var(--c-muted));
+  font-size: 14px;
+  line-height: 1.6;
+}
+html.dash-mode .driver-popover .driver-popover-footer button {
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid rgb(var(--c-ink) / 0.25);
+  border-radius: 999px;
+  background: rgb(var(--c-card));
+  color: rgb(var(--c-ink));
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-shadow: none;
+}
+html.dash-mode .driver-popover .driver-popover-footer button.driver-popover-next-btn {
+  border-color: transparent;
+  background: rgb(var(--c-buttons));
+  color: #ffffff;
+}
+html.dash-mode .driver-popover-arrow-side-left.driver-popover-arrow {
+  border-left-color: rgb(var(--c-card));
+}
+html.dash-mode .driver-popover-arrow-side-right.driver-popover-arrow {
+  border-right-color: rgb(var(--c-card));
+}
+html.dash-mode .driver-popover-arrow-side-top.driver-popover-arrow {
+  border-top-color: rgb(var(--c-card));
+}
+html.dash-mode .driver-popover-arrow-side-bottom.driver-popover-arrow {
+  border-bottom-color: rgb(var(--c-card));
+}
+
+/* Desde aquí, en la capa dash-skin (ver el orden en index.css): gana al tema de PrimeReact pero PIERDE contra las
+   utilidades de Tailwind y contra las clases con ! de cada pantalla (pl-9, rounded-xl, !bg-buttons...), igual que
+   antes del rediseño. Las secciones 1 a 3 van sin capa a propósito: tienen que ganarle a las utilidades que remapean. */
+@layer dash-skin {
+  /* ---------- 4. PrimeReact con la forma de los componentes de Links ---------- */
+  html.dash-mode .p-component {
+    font-family: Poppins, ui-sans-serif, system-ui, sans-serif;
+  }
+
+  /* Botón: píldora. Magenta = la acción principal; con borde = secundaria; sin fondo = discreta. */
+  html.dash-mode .p-button {
+    min-height: 44px;
+    padding: 0 22px;
+    gap: 8px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: rgb(var(--c-buttons));
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.2;
+    box-shadow: none;
+    transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, opacity 0.2s ease;
+  }
+  html.dash-mode .p-button:not(:disabled):hover {
+    background: rgb(var(--c-buttons-dark));
+    border-color: transparent;
+    color: #ffffff;
+  }
+  html.dash-mode .p-button:not(:disabled):active {
+    transform: scale(0.97);
+  }
+  html.dash-mode .p-button:focus-visible {
+    outline: none;
+    box-shadow: var(--focus-ring);
+  }
+  html.dash-mode .p-button:disabled,
+  html.dash-mode .p-button.p-disabled {
+    opacity: 0.55;
+  }
+  html.dash-mode .p-button .p-button-label {
+    font-weight: 600;
+  }
+  html.dash-mode .p-button.p-button-sm {
+    min-height: 40px;
+    padding: 0 18px;
+    font-size: 13px;
+  }
+  html.dash-mode .p-button.p-button-lg {
+    min-height: 52px;
+    padding: 0 28px;
+    font-size: 15px;
+  }
+  html.dash-mode .p-button.p-button-icon-only {
+    width: 44px;
+    padding: 0;
+  }
+  html.dash-mode .p-button.p-button-icon-only.p-button-sm {
+    width: 40px;
+  }
+
+  /* Variantes rellenas */
+  html.dash-mode .p-button.p-button-success,
+  html.dash-mode .p-button.p-button-info,
+  html.dash-mode .p-button.p-button-help {
+    background: rgb(var(--c-teal-deep));
+  }
+  html.dash-mode .p-button.p-button-success:not(:disabled):hover,
+  html.dash-mode .p-button.p-button-info:not(:disabled):hover,
+  html.dash-mode .p-button.p-button-help:not(:disabled):hover {
+    background: #119c8d;
+  }
+  html.dash-mode .p-button.p-button-danger {
+    background: rgb(var(--c-danger));
+    color: rgb(var(--c-on-danger));
+  }
+  html.dash-mode .p-button.p-button-danger:not(:disabled):hover {
+    background: rgb(var(--c-danger));
+    color: rgb(var(--c-on-danger));
+    opacity: 0.9;
+  }
+  html.dash-mode .p-button.p-button-warning {
+    background: #b45309;
+  }
+  html.dash-mode .p-button.p-button-warning:not(:disabled):hover {
+    background: #92400e;
+  }
+  html.dash-mode .p-button.p-button-secondary {
+    background: rgb(var(--c-ink) / 0.1);
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-button.p-button-secondary:not(:disabled):hover {
+    background: rgb(var(--c-ink) / 0.16);
+    color: rgb(var(--c-ink));
+  }
+
+  /* Con borde: secundaria */
+  html.dash-mode .p-button.p-button-outlined {
+    background: rgb(var(--c-card));
+    border-color: rgb(var(--c-ink) / 0.25);
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-button.p-button-outlined:not(:disabled):hover {
+    background: rgb(var(--c-surface));
+    border-color: rgb(var(--c-ink) / 0.5);
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-button.p-button-outlined.p-button-danger {
+    border-color: rgb(var(--c-danger) / 0.45);
+    color: rgb(var(--c-danger));
+  }
+  html.dash-mode .p-button.p-button-outlined.p-button-danger:not(:disabled):hover {
+    background: rgb(var(--c-danger) / 0.1);
+    border-color: rgb(var(--c-danger) / 0.7);
+    color: rgb(var(--c-danger));
+    opacity: 1;
+  }
+  html.dash-mode .p-button.p-button-outlined.p-button-success,
+  html.dash-mode .p-button.p-button-outlined.p-button-info,
+  html.dash-mode .p-button.p-button-outlined.p-button-help {
+    border-color: rgb(var(--c-principal) / 0.5);
+    color: rgb(var(--c-teal-ink));
+  }
+  html.dash-mode .p-button.p-button-outlined.p-button-success:not(:disabled):hover,
+  html.dash-mode .p-button.p-button-outlined.p-button-info:not(:disabled):hover,
+  html.dash-mode .p-button.p-button-outlined.p-button-help:not(:disabled):hover {
+    background: rgb(var(--c-principal) / 0.12);
+    border-color: rgb(var(--c-principal) / 0.8);
+    color: rgb(var(--c-teal-ink));
+  }
+  html.dash-mode .p-button.p-button-outlined.p-button-warning {
+    border-color: rgb(var(--c-warn-base) / 0.5);
+    color: rgb(var(--c-warn));
+  }
+  html.dash-mode .p-button.p-button-outlined.p-button-warning:not(:disabled):hover {
+    background: rgb(var(--c-warn-base) / 0.12);
+    color: rgb(var(--c-warn));
+  }
+
+  /* Sin fondo: discreta */
+  html.dash-mode .p-button.p-button-text,
+  html.dash-mode .p-button.p-button-link {
+    background: transparent;
+    border-color: transparent;
+    color: rgb(var(--c-teal-ink));
+  }
+  html.dash-mode .p-button.p-button-text:not(:disabled):hover {
+    background: rgb(var(--c-ink) / 0.06);
+    color: rgb(var(--c-teal-ink));
+  }
+  html.dash-mode .p-button.p-button-text.p-button-danger {
+    color: rgb(var(--c-danger));
+  }
+  html.dash-mode .p-button.p-button-text.p-button-danger:not(:disabled):hover {
+    background: rgb(var(--c-danger) / 0.1);
+    color: rgb(var(--c-danger));
+    opacity: 1;
+  }
+  html.dash-mode .p-button.p-button-text.p-button-secondary {
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-button.p-button-text.p-button-warning {
+    color: rgb(var(--c-warn));
+  }
+  html.dash-mode .p-button.p-button-link {
+    min-height: 0;
+    padding: 0;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  /* Control segmentado (el de Apariencia en Links) */
+  html.dash-mode .p-selectbutton {
+    display: inline-flex;
+    max-width: 100%;
+    flex-wrap: wrap;
+    padding: 4px;
+    border: 1px solid rgb(var(--c-ink) / 0.1);
+    border-radius: 999px;
+    background: rgb(var(--c-card));
+  }
+  html.dash-mode .p-selectbutton .p-button {
+    min-height: 40px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-selectbutton .p-button:not(:disabled):hover {
+    background: transparent;
+    color: rgb(var(--c-teal-ink));
+  }
+  html.dash-mode .p-selectbutton .p-button.p-highlight {
+    background: #343434;
+    color: #ffffff;
+  }
+  html.dash-mode .p-selectbutton .p-button.p-highlight:not(:disabled):hover {
+    background: #343434;
+    color: #ffffff;
+  }
+
+  /* Campos: 46px, radio 12, borde de tinta al 22% */
+  html.dash-mode .p-inputtext,
+  html.dash-mode .p-inputtextarea,
+  html.dash-mode .p-dropdown,
+  html.dash-mode .p-multiselect,
+  html.dash-mode .p-chips .p-chips-multiple-container {
+    border: 1px solid rgb(var(--c-ink) / 0.22);
+    border-radius: 12px;
+    background: rgb(var(--c-card));
+    color: rgb(var(--c-ink));
+    font-family: inherit;
+    font-size: 16px;
+    box-shadow: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  html.dash-mode .p-inputtext {
+    min-height: 46px;
+    padding: 0 14px;
+  }
+  html.dash-mode .p-inputtextarea {
+    min-height: 96px;
+    padding: 12px 14px;
+  }
+  html.dash-mode .p-inputtext::placeholder,
+  html.dash-mode .p-inputtextarea::placeholder {
+    color: rgb(var(--c-ink) / 0.62);
+  }
+  html.dash-mode .p-inputtext:enabled:hover,
+  html.dash-mode .p-inputtextarea:enabled:hover,
+  html.dash-mode .p-dropdown:not(.p-disabled):hover,
+  html.dash-mode .p-multiselect:not(.p-disabled):hover {
+    border-color: rgb(var(--c-ink) / 0.4);
+  }
+  html.dash-mode .p-inputtext:enabled:focus,
+  html.dash-mode .p-inputtextarea:enabled:focus,
+  html.dash-mode .p-dropdown:not(.p-disabled).p-focus,
+  html.dash-mode .p-multiselect:not(.p-disabled).p-focus,
+  html.dash-mode .p-chips:not(.p-disabled) .p-chips-multiple-container:focus-within {
+    outline: none;
+    border-color: rgb(var(--c-principal));
+    box-shadow: var(--focus-ring);
+  }
+  html.dash-mode .p-inputtext.p-invalid,
+  html.dash-mode .p-inputtextarea.p-invalid,
+  html.dash-mode .p-dropdown.p-invalid,
+  html.dash-mode .p-multiselect.p-invalid {
+    border-color: rgb(var(--c-danger));
+  }
+  html.dash-mode .p-inputtext:disabled,
+  html.dash-mode .p-inputtextarea:disabled,
+  html.dash-mode .p-dropdown.p-disabled,
+  html.dash-mode .p-multiselect.p-disabled {
+    opacity: 0.6;
+  }
+  /* La etiqueta del selector también lleva .p-inputtext: sin esto se dibuja un campo dentro del campo. */
+  html.dash-mode .p-dropdown .p-inputtext,
+  html.dash-mode .p-multiselect .p-inputtext,
+  html.dash-mode .p-dropdown .p-dropdown-label,
+  html.dash-mode .p-multiselect .p-multiselect-label {
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  /* Selectores: la etiqueta ocupa el campo y el disparador es un botón de 44px */
+  html.dash-mode .p-dropdown,
+  html.dash-mode .p-multiselect {
+    min-height: 46px;
+    align-items: center;
+  }
+  html.dash-mode .p-dropdown .p-dropdown-label,
+  html.dash-mode .p-multiselect .p-multiselect-label {
+    padding: 0 14px;
+    color: rgb(var(--c-ink));
+  }
+  /* Chips del multiselect: bajan a otra línea en vez de cortarse por la derecha en un campo angosto. */
+  html.dash-mode .p-multiselect.p-multiselect-chip .p-multiselect-label {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  html.dash-mode .p-multiselect.p-inputwrapper-filled.p-multiselect-chip .p-multiselect-label {
+    padding: 6px 10px;
+  }
+  html.dash-mode .p-multiselect.p-multiselect-chip .p-multiselect-token {
+    min-width: 0;
+    max-width: 100%;
+    margin-right: 0;
+  }
+  html.dash-mode .p-multiselect.p-multiselect-chip .p-multiselect-token-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  html.dash-mode .p-multiselect.p-multiselect-chip .p-multiselect-token-icon {
+    flex-shrink: 0;
+  }
+  html.dash-mode .p-dropdown .p-dropdown-label.p-placeholder,
+  html.dash-mode .p-multiselect .p-multiselect-label.p-placeholder {
+    color: rgb(var(--c-ink) / 0.62);
+  }
+  html.dash-mode .p-dropdown .p-dropdown-trigger,
+  html.dash-mode .p-multiselect .p-multiselect-trigger {
+    width: 44px;
+    background: transparent;
+    color: rgb(var(--c-muted));
+  }
+  html.dash-mode .p-dropdown-clear-icon {
+    color: rgb(var(--c-muted));
+  }
+  /* Panel de opciones */
+  html.dash-mode .p-dropdown-panel,
+  html.dash-mode .p-multiselect-panel,
+  html.dash-mode .p-autocomplete-panel {
+    margin-top: 6px;
+    border: 1px solid rgb(var(--c-ink) / 0.1);
+    border-radius: 16px;
+    background: rgb(var(--c-card));
+    color: rgb(var(--c-ink));
+    box-shadow: 0 18px 40px -18px rgb(var(--c-shadow) / 0.6);
+    overflow: hidden;
+  }
+  html.dash-mode .p-dropdown-panel .p-dropdown-header,
+  html.dash-mode .p-multiselect-panel .p-multiselect-header {
+    padding: 10px;
+    border: 0;
+    border-bottom: 1px solid rgb(var(--c-ink) / 0.1);
+    background: transparent;
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-dropdown-panel .p-dropdown-items,
+  html.dash-mode .p-multiselect-panel .p-multiselect-items {
+    padding: 6px;
+  }
+  html.dash-mode .p-dropdown-panel .p-dropdown-item,
+  html.dash-mode .p-multiselect-panel .p-multiselect-item {
+    min-height: 40px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    color: rgb(var(--c-ink));
+    font-size: 14px;
+  }
+  /* El panel toma el ancho de su opción más larga: con nombres largos se salía de la pantalla del teléfono y la
+     página entera quedaba con scroll horizontal. Tope al ancho de la pantalla y las opciones bajan de línea. */
+  html.dash-mode .p-dropdown-panel,
+  html.dash-mode .p-multiselect-panel,
+  html.dash-mode .p-autocomplete-panel {
+    max-width: calc(100vw - 32px);
+  }
+  html.dash-mode .p-dropdown-panel .p-dropdown-item,
+  html.dash-mode .p-multiselect-panel .p-multiselect-item {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  html.dash-mode .p-multiselect-panel .p-multiselect-item .p-checkbox,
+  html.dash-mode .p-multiselect-panel .p-multiselect-header .p-checkbox {
+    flex-shrink: 0;
+  }
+  html.dash-mode .p-dropdown-panel .p-dropdown-filter-container,
+  html.dash-mode .p-multiselect-panel .p-multiselect-filter-container {
+    min-width: 0;
+  }
+  html.dash-mode .p-dropdown-panel .p-dropdown-item:not(.p-highlight):not(.p-disabled):hover,
+  html.dash-mode .p-multiselect-panel .p-multiselect-item:not(.p-highlight):not(.p-disabled):hover {
+    background: rgb(var(--c-ink) / 0.06);
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-dropdown-panel .p-dropdown-item.p-highlight,
+  html.dash-mode .p-multiselect-panel .p-multiselect-item.p-highlight {
+    background: rgb(var(--c-principal) / 0.14);
+    color: rgb(var(--c-teal-ink));
+  }
+  html.dash-mode .p-dropdown-panel .p-dropdown-item-group {
+    padding: 8px 12px;
+    background: transparent;
+    color: rgb(var(--c-muted));
+    font-size: 12px;
+    font-weight: 600;
+  }
+  html.dash-mode .p-dropdown-empty-message,
+  html.dash-mode .p-multiselect-empty-message {
+    padding: 10px 12px;
+    color: rgb(var(--c-muted));
+  }
+
+  /* Grupo de campo con prefijo o sufijo: el redondeo solo en los extremos del grupo */
+  html.dash-mode .p-inputgroup .p-inputgroup-addon {
+    min-width: 46px;
+    border: 1px solid rgb(var(--c-ink) / 0.22);
+    background: rgb(var(--c-surface));
+    color: rgb(var(--c-muted));
+  }
+  html.dash-mode .p-inputgroup > :first-child,
+  html.dash-mode .p-inputgroup > :first-child > .p-inputtext {
+    border-top-left-radius: 12px;
+    border-bottom-left-radius: 12px;
+  }
+  html.dash-mode .p-inputgroup > :last-child,
+  html.dash-mode .p-inputgroup > :last-child > .p-inputtext {
+    border-top-right-radius: 12px;
+    border-bottom-right-radius: 12px;
+  }
+  html.dash-mode .p-inputgroup > :not(:first-child),
+  html.dash-mode .p-inputgroup > :not(:first-child) > .p-inputtext {
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 0;
+  }
+  html.dash-mode .p-inputgroup > :not(:last-child),
+  html.dash-mode .p-inputgroup > :not(:last-child) > .p-inputtext {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  html.dash-mode .p-inputgroup .p-button {
+    border-radius: 12px;
+  }
+
+  /* Contraseña, número y calendario */
+  html.dash-mode .p-password {
+    width: 100%;
+  }
+  html.dash-mode .p-password .p-password-show-icon,
+  html.dash-mode .p-password .p-password-hide-icon {
+    color: rgb(var(--c-muted));
+  }
+  /* El input de número, calendario y contraseña vive en un contenedor flex: sin min-width: 0 no baja de su ancho
+     intrínseco (el atributo size, ~20 caracteres) y en un teléfono se sale del formulario. */
+  html.dash-mode .p-inputnumber,
+  html.dash-mode .p-calendar,
+  html.dash-mode .p-password {
+    max-width: 100%;
+  }
+  html.dash-mode .p-inputnumber .p-inputnumber-input,
+  html.dash-mode .p-calendar .p-inputtext,
+  html.dash-mode .p-password .p-inputtext {
+    min-width: 0;
+  }
+  html.dash-mode .p-inputnumber .p-inputnumber-button {
+    background: rgb(var(--c-surface));
+    border-color: rgb(var(--c-ink) / 0.22);
+    color: rgb(var(--c-muted));
+  }
+  html.dash-mode .p-calendar .p-datepicker-trigger {
+    min-height: 46px;
+    width: 46px;
+    padding: 0;
+    border-radius: 0 12px 12px 0;
+    background: rgb(var(--c-surface));
+    border: 1px solid rgb(var(--c-ink) / 0.22);
+    border-left: 0;
+    color: rgb(var(--c-muted));
+  }
+  html.dash-mode .p-calendar-w-btn .p-inputtext {
+    border-top-right-radius: 0;
+    border-bottom-right-radius: 0;
+  }
+  html.dash-mode .p-datepicker {
+    border: 1px solid rgb(var(--c-ink) / 0.1);
+    border-radius: 16px;
+    background: rgb(var(--c-card));
+    color: rgb(var(--c-ink));
+    box-shadow: 0 18px 40px -18px rgb(var(--c-shadow) / 0.6);
+  }
+  html.dash-mode .p-datepicker .p-datepicker-header {
+    background: transparent;
+    color: rgb(var(--c-ink));
+    border-bottom: 1px solid rgb(var(--c-ink) / 0.1);
+  }
+  html.dash-mode .p-datepicker .p-datepicker-header .p-datepicker-title button,
+  html.dash-mode .p-datepicker .p-datepicker-header .p-datepicker-prev,
+  html.dash-mode .p-datepicker .p-datepicker-header .p-datepicker-next {
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-datepicker table th {
+    color: rgb(var(--c-muted));
+    font-weight: 600;
+  }
+  html.dash-mode .p-datepicker table td > span {
+    border-radius: 999px;
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-datepicker table td > span:not(.p-highlight):not(.p-disabled):hover {
+    background: rgb(var(--c-ink) / 0.08);
+  }
+  html.dash-mode .p-datepicker table td.p-datepicker-today > span:not(.p-highlight) {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px rgb(var(--c-principal));
+    color: rgb(var(--c-teal-ink));
+  }
+  html.dash-mode .p-datepicker table td > span.p-highlight {
+    background: rgb(var(--c-principal));
+    color: #ffffff;
+  }
+  html.dash-mode .p-datepicker .p-datepicker-buttonbar,
+  html.dash-mode .p-datepicker .p-timepicker {
+    border-color: rgb(var(--c-ink) / 0.1);
+  }
+  html.dash-mode .p-datepicker .p-monthpicker .p-monthpicker-month,
+  html.dash-mode .p-datepicker .p-yearpicker .p-yearpicker-year {
+    border-radius: 10px;
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-datepicker .p-monthpicker .p-monthpicker-month.p-highlight,
+  html.dash-mode .p-datepicker .p-yearpicker .p-yearpicker-year.p-highlight {
+    background: rgb(var(--c-principal) / 0.14);
+    color: rgb(var(--c-teal-ink));
+  }
+
+  /* Casilla, opción e interruptor (el de Links: 48 x 28, turquesa profundo al encender) */
+  html.dash-mode .p-checkbox .p-checkbox-box,
+  html.dash-mode .p-radiobutton .p-radiobutton-box {
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid rgb(var(--c-ink) / 0.4);
+    background: rgb(var(--c-card));
+    color: #ffffff;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  html.dash-mode .p-checkbox .p-checkbox-box {
+    border-radius: 7px;
+  }
+  html.dash-mode .p-checkbox .p-checkbox-box.p-highlight,
+  html.dash-mode .p-radiobutton .p-radiobutton-box.p-highlight {
+    background: rgb(var(--c-teal-deep));
+    border-color: rgb(var(--c-teal-deep));
+  }
+  html.dash-mode .p-checkbox:not(.p-checkbox-disabled) .p-checkbox-box:hover,
+  html.dash-mode .p-radiobutton:not(.p-radiobutton-disabled) .p-radiobutton-box:hover {
+    border-color: rgb(var(--c-teal-deep));
+  }
+  html.dash-mode .p-checkbox .p-checkbox-box.p-focus,
+  html.dash-mode .p-radiobutton .p-radiobutton-box.p-focus {
+    box-shadow: var(--focus-ring);
+    outline: none;
+  }
+  html.dash-mode .p-radiobutton .p-radiobutton-box .p-radiobutton-icon {
+    background: #ffffff;
+  }
+  html.dash-mode .p-inputswitch {
+    width: 3rem;
+    height: 1.75rem;
+  }
+  html.dash-mode .p-inputswitch .p-inputswitch-slider {
+    border-radius: 999px;
+    background: rgb(var(--c-ink) / 0.25);
+    transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  html.dash-mode .p-inputswitch .p-inputswitch-slider:before {
+    width: 1.5rem;
+    height: 1.5rem;
+    margin-top: -0.75rem;
+    left: 0.125rem;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+  }
+  html.dash-mode .p-inputswitch.p-inputswitch-checked .p-inputswitch-slider {
+    background: rgb(var(--c-teal-deep));
+  }
+  html.dash-mode .p-inputswitch.p-inputswitch-checked .p-inputswitch-slider:before {
+    transform: translateX(1.25rem);
+    background: #ffffff;
+  }
+  html.dash-mode .p-inputswitch:not(.p-disabled):hover .p-inputswitch-slider {
+    background: rgb(var(--c-ink) / 0.35);
+  }
+  html.dash-mode .p-inputswitch.p-inputswitch-checked:not(.p-disabled):hover .p-inputswitch-slider {
+    background: rgb(var(--c-teal-deep));
+  }
+  html.dash-mode .p-inputswitch.p-focus .p-inputswitch-slider {
+    box-shadow: var(--focus-ring);
+  }
+
+  /* Diálogo: el de Links (22px, línea de 1px, título Comfortaa) */
+  html.dash-mode .p-dialog {
+    border: 1px solid rgb(var(--c-ink) / 0.1);
+    border-radius: 22px;
+    background: rgb(var(--c-card));
+    color: rgb(var(--c-ink));
+    box-shadow: 0 30px 80px -30px rgb(var(--c-shadow) / 0.7);
+  }
+  html.dash-mode .p-dialog .p-dialog-header {
+    padding: 22px 24px 10px;
+    border: 0;
+    background: transparent;
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-dialog .p-dialog-header .p-dialog-title {
+    font-family: "Comfortaa Variable", Comfortaa, ui-sans-serif, system-ui, sans-serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  html.dash-mode .p-dialog .p-dialog-header .p-dialog-header-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 999px;
+    color: rgb(var(--c-muted));
+  }
+  html.dash-mode .p-dialog .p-dialog-header .p-dialog-header-icon:enabled:hover {
+    background: rgb(var(--c-ink) / 0.06);
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-dialog .p-dialog-content {
+    padding: 6px 24px 24px;
+    background: transparent;
+    color: rgb(var(--c-ink));
+  }
+  /* Sin scroll horizontal en el teléfono: un `grid gap-*` sin columnas crea una pista implícita `auto` que crece
+     hasta el ancho mínimo de su contenido (un input, un texto largo) y empuja todo el formulario fuera del diálogo.
+     Con minmax(0, 1fr) la columna se queda en el ancho del diálogo. Las utilidades grid-cols-* (y sm:grid-cols-*)
+     van en una capa posterior y siguen ganando donde se piden varias columnas. */
+  html.dash-mode .p-dialog .p-dialog-content .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  /* En el teléfono el margen lateral de 24px se come el ancho de los campos: baja a 16px. */
+  @media (max-width: 639px) {
+    html.dash-mode .p-dialog .p-dialog-header {
+      padding: 18px 16px 8px;
+    }
+    html.dash-mode .p-dialog .p-dialog-content {
+      padding: 6px 16px 20px;
+    }
+    html.dash-mode .p-dialog .p-dialog-footer {
+      padding: 0 16px 20px;
+    }
+  }
+  html.dash-mode .p-dialog .p-dialog-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 0 24px 24px;
+    border: 0;
+    background: transparent;
+  }
+  html.dash-mode .p-dialog .p-dialog-footer .p-button {
+    margin: 0;
+  }
+
+  /* Tarjeta */
+  html.dash-mode .p-card {
+    border: 1px solid rgb(var(--c-ink) / 0.1);
+    border-radius: 16px;
+    background: rgb(var(--c-card));
+    color: rgb(var(--c-ink));
+    box-shadow: none;
+  }
+  html.dash-mode .p-card .p-card-body {
+    padding: 20px;
+  }
+  html.dash-mode .p-card .p-card-title {
+    font-family: "Comfortaa Variable", Comfortaa, ui-sans-serif, system-ui, sans-serif;
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  html.dash-mode .p-card .p-card-subtitle {
+    color: rgb(var(--c-muted));
+  }
+  html.dash-mode .p-card .p-card-content {
+    padding: 0;
+  }
+
+  /* Etiqueta: píldora con fondo teñido */
+  html.dash-mode .p-tag {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgb(var(--c-ink) / 0.08);
+    color: rgb(var(--c-ink));
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  html.dash-mode .p-tag.p-tag-success {
+    background: rgb(var(--c-ok) / 0.1);
+    color: rgb(var(--c-teal-strong));
+  }
+  html.dash-mode .p-tag.p-tag-info {
+    background: rgb(var(--c-principal) / 0.1);
+    color: rgb(var(--c-teal-strong));
+  }
+  html.dash-mode .p-tag.p-tag-warning {
+    background: rgb(var(--c-warn-base) / 0.16);
+    color: rgb(var(--c-warn));
+  }
+  html.dash-mode .p-tag.p-tag-danger {
+    background: rgb(var(--c-danger) / 0.1);
+    color: rgb(var(--c-danger));
+  }
+
+  /* Tabla */
+  html.dash-mode .p-datatable {
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-datatable .p-datatable-thead > tr > th {
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid rgb(var(--c-ink) / 0.1);
+    background: rgb(var(--c-surface));
+    color: rgb(var(--c-ink));
+    font-size: 13px;
+    font-weight: 600;
+  }
+  /* En las tablas con scroll el tema le pone al encabezado y al pie un fondo claro fijo (#f9fafb). Las celdas lo tapan
+     con el suyo, pero el hover de una cabecera ordenable es translúcido: en modo oscuro dejaba ver ese fondo y la
+     celda se veía blanca, con el texto claro encima. */
+  html.dash-mode .p-datatable .p-datatable-thead,
+  html.dash-mode .p-datatable .p-datatable-tfoot,
+  html.dash-mode .p-datatable .p-datatable-scrollable-header,
+  html.dash-mode .p-datatable .p-datatable-scrollable-footer {
+    background: rgb(var(--c-surface));
+  }
+  html.dash-mode .p-datatable .p-datatable-thead > tr > th:first-child {
+    border-top-left-radius: 12px;
+  }
+  html.dash-mode .p-datatable .p-datatable-thead > tr > th:last-child {
+    border-top-right-radius: 12px;
+  }
+  html.dash-mode .p-datatable .p-datatable-tbody > tr {
+    background: transparent;
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-datatable .p-datatable-tbody > tr > td {
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 1px solid rgb(var(--c-ink) / 0.1);
+    font-size: 14px;
+  }
+  html.dash-mode .p-datatable .p-datatable-tbody > tr:hover {
+    background: rgb(var(--c-ink) / 0.04);
+  }
+  html.dash-mode .p-datatable .p-datatable-tbody > tr.p-highlight {
+    background: rgb(var(--c-principal) / 0.1);
+    color: rgb(var(--c-ink));
+  }
+  /* El velo del hover va sobre el fondo de la celda (opaco), no solo: así no depende de lo que haya debajo. */
+  html.dash-mode .p-datatable .p-sortable-column:not(.p-highlight):hover {
+    background: linear-gradient(rgb(var(--c-ink) / 0.06), rgb(var(--c-ink) / 0.06)), rgb(var(--c-surface));
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-datatable .p-sortable-column.p-highlight {
+    background: rgb(var(--c-surface));
+    color: rgb(var(--c-teal-ink));
+  }
+  html.dash-mode .p-datatable .p-sortable-column .p-sortable-column-icon {
+    color: rgb(var(--c-muted));
+  }
+  html.dash-mode .p-datatable .p-sortable-column.p-highlight .p-sortable-column-icon {
+    color: rgb(var(--c-teal-ink));
+  }
+  html.dash-mode .p-datatable .p-datatable-tbody > tr > td.p-datatable-emptymessage,
+  html.dash-mode .p-datatable .p-datatable-emptymessage td {
+    padding: 28px 14px;
+    color: rgb(var(--c-muted));
+    text-align: center;
+  }
+  /* Fila desplegada (extras, opciones...): un solo panel tenue a todo el ancho de la fila, sin caja dentro de la caja. */
+  html.dash-mode .p-datatable .p-datatable-tbody > tr.p-datatable-row-expansion > td {
+    padding: 0;
+    background: rgb(var(--c-ink) / 0.03);
+  }
+  /* Fila de filtros: campos compactos */
+  html.dash-mode .p-datatable .p-datatable-thead > tr.p-datatable-filter-row > th,
+  html.dash-mode .p-datatable .p-column-filter {
+    font-weight: 400;
+  }
+  html.dash-mode .p-datatable .p-column-filter .p-inputtext,
+  html.dash-mode .p-datatable .p-datatable-thead .p-inputtext {
+    min-height: 38px;
+    padding: 0 12px;
+    font-size: 13px;
+  }
+
+  /* Botones dentro de una tabla: compactos, para que una fila no se vuelva una columna de botones. */
+  html.dash-mode .p-datatable .p-datatable-tbody > tr > td .p-button {
+    min-height: 36px;
+    padding: 0 14px;
+    font-size: 13px;
+  }
+  html.dash-mode .p-datatable .p-datatable-tbody > tr > td .p-button.p-button-icon-only {
+    width: 36px;
+    padding: 0;
+  }
+  html.dash-mode .p-datatable .p-datatable-tbody > tr > td .p-button.p-button-text {
+    padding: 0 10px;
+  }
+
+  /* Lista de tarjetas (selector de productos de una orden, de un movimiento de inventario): sin el fondo blanco
+     fijo del tema; las filas ya traen su propia línea. */
+  html.dash-mode .p-dataview .p-dataview-content,
+  html.dash-mode .p-dataview .p-dataview-header,
+  html.dash-mode .p-dataview .p-dataview-footer {
+    background: transparent;
+    color: rgb(var(--c-ink));
+    border-color: rgb(var(--c-ink) / 0.1);
+  }
+  html.dash-mode .p-dataview .p-paginator-top,
+  html.dash-mode .p-dataview .p-paginator-bottom {
+    border-width: 0;
+  }
+  html.dash-mode .p-dataview .p-dataview-emptymessage {
+    padding: 28px 14px;
+    color: rgb(var(--c-muted));
+    text-align: center;
+  }
+
+  /* Paginador */
+  html.dash-mode .p-paginator {
+    gap: 4px;
+    padding: 14px 8px 4px;
+    border: 0;
+    background: transparent;
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-paginator .p-paginator-first,
+  html.dash-mode .p-paginator .p-paginator-prev,
+  html.dash-mode .p-paginator .p-paginator-next,
+  html.dash-mode .p-paginator .p-paginator-last,
+  html.dash-mode .p-paginator .p-paginator-pages .p-paginator-page {
+    min-width: 40px;
+    height: 40px;
+    margin: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: rgb(var(--c-ink));
+    font-size: 14px;
+    font-weight: 600;
+  }
+  html.dash-mode .p-paginator .p-paginator-first:not(.p-disabled):hover,
+  html.dash-mode .p-paginator .p-paginator-prev:not(.p-disabled):hover,
+  html.dash-mode .p-paginator .p-paginator-next:not(.p-disabled):hover,
+  html.dash-mode .p-paginator .p-paginator-last:not(.p-disabled):hover,
+  html.dash-mode .p-paginator .p-paginator-pages .p-paginator-page:not(.p-highlight):hover {
+    background: rgb(var(--c-ink) / 0.06);
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-paginator .p-paginator-pages .p-paginator-page.p-highlight {
+    background: rgb(var(--c-principal) / 0.14);
+    color: rgb(var(--c-teal-ink));
+  }
+  html.dash-mode .p-paginator .p-dropdown {
+    min-height: 40px;
+    height: 40px;
+  }
+  html.dash-mode .p-paginator .p-dropdown .p-dropdown-label {
+    font-size: 14px;
+  }
+
+  html.dash-mode .p-paginator .p-paginator-current {
+    color: rgb(var(--c-muted));
+    font-size: 14px;
+  }
+
+  /* Pestañas */
+  html.dash-mode .p-tabview .p-tabview-nav {
+    gap: 4px;
+    border: 0;
+    border-bottom: 1px solid rgb(var(--c-ink) / 0.1);
+    background: transparent;
+  }
+  html.dash-mode .p-tabview .p-tabview-nav li .p-tabview-nav-link {
+    padding: 12px 16px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: rgb(var(--c-muted));
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: none;
+  }
+  html.dash-mode .p-tabview .p-tabview-nav li:not(.p-highlight):not(.p-disabled):hover .p-tabview-nav-link {
+    background: transparent;
+    color: rgb(var(--c-ink));
+    border-color: rgb(var(--c-ink) / 0.2);
+  }
+  html.dash-mode .p-tabview .p-tabview-nav li.p-highlight .p-tabview-nav-link {
+    background: transparent;
+    color: rgb(var(--c-teal-ink));
+    border-color: rgb(var(--c-principal));
+  }
+  html.dash-mode .p-tabview .p-tabview-panels {
+    padding: 20px 0 0;
+    background: transparent;
+    color: rgb(var(--c-ink));
+  }
+
+  /* Ayuda, avisos, menú y barra lateral de PrimeReact */
+  html.dash-mode .p-tooltip .p-tooltip-text {
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: rgb(var(--c-night));
+    color: #ffffff;
+    font-size: 13px;
+    line-height: 1.4;
+    box-shadow: none;
+  }
+  html.dash-mode .p-tooltip.p-tooltip-top .p-tooltip-arrow,
+  html.dash-mode .p-tooltip.p-tooltip-bottom .p-tooltip-arrow,
+  html.dash-mode .p-tooltip.p-tooltip-left .p-tooltip-arrow,
+  html.dash-mode .p-tooltip.p-tooltip-right .p-tooltip-arrow {
+    border-color: transparent;
+  }
+  html.dash-mode .p-tooltip.p-tooltip-top .p-tooltip-arrow {
+    border-top-color: rgb(var(--c-night));
+  }
+  html.dash-mode .p-tooltip.p-tooltip-bottom .p-tooltip-arrow {
+    border-bottom-color: rgb(var(--c-night));
+  }
+  html.dash-mode .p-tooltip.p-tooltip-left .p-tooltip-arrow {
+    border-left-color: rgb(var(--c-night));
+  }
+  html.dash-mode .p-tooltip.p-tooltip-right .p-tooltip-arrow {
+    border-right-color: rgb(var(--c-night));
+  }
+  html.dash-mode .p-toast .p-toast-message {
+    border: 1px solid rgb(var(--c-ink) / 0.1);
+    border-radius: 16px;
+    background: rgb(var(--c-card));
+    color: rgb(var(--c-ink));
+    box-shadow: 0 18px 40px -18px rgb(var(--c-shadow) / 0.6);
+  }
+  html.dash-mode .p-toast .p-toast-message .p-toast-message-content {
+    border: 0;
+  }
+  html.dash-mode .p-menu,
+  html.dash-mode .p-tieredmenu,
+  html.dash-mode .p-contextmenu {
+    border: 1px solid rgb(var(--c-ink) / 0.1);
+    border-radius: 16px;
+    background: rgb(var(--c-card));
+    box-shadow: 0 18px 40px -18px rgb(var(--c-shadow) / 0.6);
+  }
+  html.dash-mode .p-menu .p-menuitem > .p-menuitem-content,
+  html.dash-mode .p-menu .p-menuitem-link {
+    border-radius: 10px;
+    color: rgb(var(--c-ink));
+  }
+  /* PrimeReact deja .p-focus en el ítem tras el hover (mouse move). Sin esta regla queda el gris claro del tema
+     (#e5e7eb) con el texto claro del modo oscuro: ilegible. */
+  html.dash-mode .p-menu .p-menuitem-link:hover,
+  html.dash-mode .p-menu .p-menuitem > .p-menuitem-content:hover,
+  html.dash-mode .p-menu .p-menuitem.p-focus > .p-menuitem-content {
+    background: rgb(var(--c-ink) / 0.06);
+  }
+  html.dash-mode .p-menu .p-menuitem-text,
+  html.dash-mode .p-menu .p-menuitem-icon {
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-sidebar {
+    border-color: rgb(var(--c-ink) / 0.1);
+    background: rgb(var(--c-card));
+    color: rgb(var(--c-ink));
+    box-shadow: 0 30px 80px -30px rgb(var(--c-shadow) / 0.7);
+  }
+  html.dash-mode .p-sidebar .p-sidebar-header,
+  html.dash-mode .p-sidebar .p-sidebar-content {
+    background: transparent;
+    color: rgb(var(--c-ink));
+  }
+  html.dash-mode .p-progressbar {
+    height: 8px;
+    border-radius: 999px;
+    background: rgb(var(--c-ink) / 0.1);
+  }
+  html.dash-mode .p-progressbar .p-progressbar-value {
+    background: rgb(var(--c-teal-deep));
+  }
+  html.dash-mode .p-skeleton {
+    background: rgb(var(--c-ink) / 0.09);
+  }
+  html.dash-mode .p-chips .p-chips-token {
+    border-radius: 999px;
+    background: rgb(var(--c-principal) / 0.14);
+    color: rgb(var(--c-teal-ink));
+  }
+  html.dash-mode .p-multiselect-token {
+    border-radius: 999px;
+    background: rgb(var(--c-principal) / 0.14);
+    color: rgb(var(--c-teal-ink));
+  }
+
+  /* ---------- 6. Piezas del kit compartido con Links (components/ui) ---------- */
+  /* Campo de formulario: 16px en móvil para que iOS no haga zoom al enfocar. */
+  html.dash-mode .field-input {
+    width: 100%;
+    min-height: 46px;
+    padding: 0 14px;
+    border: 1px solid rgb(var(--c-ink) / 0.22);
+    border-radius: 12px;
+    background: rgb(var(--c-card));
+    color: rgb(var(--c-ink));
+    font-size: 16px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+  html.dash-mode textarea.field-input {
+    min-height: 96px;
+    padding-block: 12px;
+    resize: vertical;
+  }
+  html.dash-mode .field-input::placeholder {
+    color: rgb(var(--c-ink) / 0.62);
+  }
+  html.dash-mode .field-input:hover {
+    border-color: rgb(var(--c-ink) / 0.4);
+  }
+  html.dash-mode .field-input:focus-visible {
+    outline: none;
+    border-color: rgb(var(--c-principal));
+    box-shadow: var(--focus-ring);
+  }
+  html.dash-mode .field-input[aria-invalid="true"] {
+    border-color: rgb(var(--c-danger));
+  }
+  html.dash-mode .field-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  /* Logotipo con dos versiones (tinta oscura / blanca): se muestra la que contrasta con el tema. */
+  html.dash-mode .logo-for-dark {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    html.dash-mode .logo-for-light {
+      display: none;
+    }
+    html.dash-mode .logo-for-dark {
+      display: block;
+    }
+  }
+}

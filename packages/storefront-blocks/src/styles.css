@@ -1,0 +1,8 @@
+/* Base de la tienda: tipografía y color del tema. Las clases de los bloques las genera Tailwind. */
+.sf-root {
+  font-family: var(--sf-font);
+  color: rgb(var(--sf-text));
+  background: rgb(var(--sf-bg));
+  -webkit-font-smoothing: antialiased;
+}
+.sf-root h1, .sf-root h2, .sf-root h3 { font-family: var(--sf-heading-font); }

@@ -1,0 +1,26 @@
+{
+  "name": "storefront",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Tienda online pública (Next.js, SSR). Resuelve el comercio por dominio y pinta las páginas guardadas con Craft.js.",
+  "scripts": {
+    "dev": "next dev -p 3100",
+    "build": "next build",
+    "start": "next start -p 3100",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@ecom/pos-core": "file:../packages/pos-core",
+    "@ecom/storefront-blocks": "file:../packages/storefront-blocks",
+    "next": "^14.2.15",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "sanitize-html": "^2.18.1"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.4.20",
+    "esbuild": "^0.28.2",
+    "postcss": "^8.5.31",
+    "tailwindcss": "^3.4.14"
+  }
+}

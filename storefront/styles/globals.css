@@ -1,0 +1,14 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { scroll-behavior: smooth; }
+
+/* Base de la tienda (igual a @ecom/storefront-blocks/src/styles.css) */
+.sf-root {
+  font-family: var(--sf-font);
+  color: rgb(var(--sf-text));
+  background: rgb(var(--sf-bg));
+  -webkit-font-smoothing: antialiased;
+}
+.sf-root h1, .sf-root h2, .sf-root h3 { font-family: var(--sf-heading-font); }

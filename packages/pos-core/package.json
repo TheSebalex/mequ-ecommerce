@@ -1,0 +1,17 @@
+{
+  "name": "@ecom/pos-core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lógica pura del punto de venta (totales, IVA, IGTF, tasas Bs/USD, cobro mixto, cola offline). Sin dependencias: la usan la API, el POS móvil y el POS de escritorio.",
+  "type": "module",
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./pricing": "./src/pricing.js",
+    "./offline": "./src/offline.js",
+    "./api": "./src/api.js"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  }
+}

@@ -1,0 +1,12 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Comfortaa:wght@600;700&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body, #root { height: 100%; }
+body { font-family: Poppins, system-ui, sans-serif; background: #f7fbfa; color: #17211f; -webkit-font-smoothing: antialiased; user-select: none; }
+input, textarea { user-select: text; }
+.btn { @apply inline-flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-semibold transition disabled:opacity-40; }
+.btn-primary { @apply bg-buttons text-white hover:brightness-95; }
+.btn-ghost { @apply border border-line bg-white text-ink hover:bg-black/5; }
+.field { @apply w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm outline-none focus:border-principal focus:ring-2 focus:ring-principal/25; }

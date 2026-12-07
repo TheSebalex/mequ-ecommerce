@@ -1,0 +1,42 @@
+{
+  "name": "@ecom/storefront-blocks",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Bloques de la tienda online (React + Tailwind), plantillas base y renderizador SSR del árbol de Craft.js. Lo usan el editor (admin-web), la tienda pública (storefront, Next.js SSR) y la API (validación).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.js",
+    "./meta": "./src/meta.js",
+    "./templates": "./src/templates.js",
+    "./tree": "./src/tree.js",
+    "./theme": "./src/theme.js",
+    "./tailwind-preset": "./tailwind-preset.cjs",
+    "./styles.css": "./src/styles.css",
+    "./sanitize": "./src/sanitize.js",
+    "./blockdef": "./src/blockdef.js",
+    "./query": "./src/query.js",
+    "./datamodels": "./src/datamodels.js",
+    "./templating": "./src/templating.js",
+    "./defaultTemplates": "./src/defaultTemplates.js",
+    "./visual": "./src/visual.js"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "dependencies": {
+    "postcss": "^8.5.31",
+    "sanitize-html": "^2.18.1"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "commerce-api",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "node --watch api.js",
+    "start": "node api.js",
+    "test": "node --test --test-force-exit \"commerce/tests/*.test.mjs\"",
+    "seed": "node commerce/scripts/seed-dev.mjs"
+  },
+  "type": "module",
+  "author": "",
+  "license": "ISC",
+  "description": "API de la plataforma de comercio (POS + tienda online + facturación), v2 en /v2",
+  "dependencies": {
+    "@ecom/pos-core": "file:../packages/pos-core",
+    "@ecom/storefront-blocks": "file:../packages/storefront-blocks",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.6.0",
+    "generic-pool": "^3.9.0",
+    "helmet": "^8.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "morgan": "^1.10.1",
+    "multer": "^2.1.1",
+    "node-cron": "^4.6.0",
+    "nodemailer": "^9.0.3",
+    "sharp": "^0.35.3",
+    "tedious": "^19.2.1"
+  }
+}

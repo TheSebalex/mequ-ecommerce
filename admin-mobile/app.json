@@ -1,0 +1,14 @@
+{
+  "expo": {
+    "name": "Comercio Admin",
+    "slug": "comercio-admin",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "comercioadmin",
+    "userInterfaceStyle": "automatic",
+    "android": { "package": "app.comercio.admin" },
+    "ios": { "bundleIdentifier": "app.comercio.admin" },
+    "plugins": ["expo-router", "expo-secure-store"],
+    "extra": { "apiUrl": "http://10.0.2.2:3000" }
+  }
+}

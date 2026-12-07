@@ -1,0 +1,22 @@
+// Tipos de negocio del registro (mismos códigos que acepta la API: backend/commerce/routes/auth.routes.js).
+export const BUSINESS_TYPES = [
+  { code: 'restaurant', label: 'Restaurante' },
+  { code: 'cafe', label: 'Cafetería' },
+  { code: 'bakery', label: 'Panadería' },
+  { code: 'pastry', label: 'Pastelería / dulcería' },
+  { code: 'icecream', label: 'Heladería' },
+  { code: 'abasto', label: 'Abasto / bodega' },
+  { code: 'supermercado', label: 'Supermercado / minimarket' },
+  { code: 'farmacia', label: 'Farmacia' },
+  { code: 'ferreteria', label: 'Ferretería' },
+  { code: 'clothing', label: 'Ropa y calzado' },
+  { code: 'jewelry', label: 'Joyería y accesorios' },
+  { code: 'tech', label: 'Tecnología' },
+  { code: 'florist', label: 'Floristería' },
+  { code: 'hogar', label: 'Hogar y decoración' },
+  { code: 'retail', label: 'Otra tienda de productos' },
+  { code: 'barbershop', label: 'Barbería / salón' },
+  { code: 'workshop', label: 'Taller' },
+  { code: 'servicios', label: 'Servicios profesionales' },
+  { code: 'other', label: 'Otro' },
+];
